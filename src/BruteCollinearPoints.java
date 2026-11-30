@@ -1,3 +1,5 @@
+import java.util.Arrays;
+
 /******************************************************************************
  *  BruteCollinearPoints.java                         *** STUDENT FILE ***
  *
@@ -31,6 +33,8 @@
 public class BruteCollinearPoints {
 
     // TODO: add your instance variables here
+    private int numSegments;
+    private int[] segments;
 
     /**
      * Finds all line segments containing 4 points.
@@ -39,8 +43,42 @@ public class BruteCollinearPoints {
      * @throws IllegalArgumentException if points is null, contains null,
      *         or contains a repeated point
      */
-    public BruteCollinearPoints(Point[] points) {
-        // TODO
+    public BruteCollinearPoints(Point[] points) throws IllegalArgumentException {
+        if (points == null) {throw new IllegalArgumentException();}
+        numSegments = 0;
+        Point[] copy = new Point[points.length];
+        for (int i = 0; i < points.length; i++) {
+            copy[i] = points[i];
+
+        }
+        Arrays.sort(copy);
+
+        for (int i = 0; i < copy.length; i++) {
+            if (i > 0 && copy[i] == copy[i--]) {
+                throw new IllegalArgumentException();
+            }
+        }
+
+
+        for (int i = 0; i < points.length; i++) {
+            if (points[i] == null) {throw new IllegalArgumentException();}
+            for (int j = 0; j < points.length; j++) {
+                if (points[j] == null) {throw new IllegalArgumentException();}
+                double s12 = points[i].slopeTo(points[j]);
+                for (int k = 0; k < points.length; k++) {
+                    if (points[k] == null) {throw new IllegalArgumentException();}
+                    double s23 = points[j].slopeTo(points[k]);
+                    for (int l = 0; l < points.length; l++) {
+                        if (points[l] == null) {throw new IllegalArgumentException();}
+                        double s34 = points[k].slopeTo(points[l]);
+                        if (s12 == s23 && s23 == s34) {
+                            numSegments++;
+                        }
+                    }
+                }
+            }
+        }
+
     }
 
     /**
@@ -48,7 +86,8 @@ public class BruteCollinearPoints {
      */
     public int numberOfSegments() {
         // TODO: replace this line with your code
-        return 0;
+
+        return numSegments;
     }
 
     /**
