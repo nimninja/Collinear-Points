@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.Arrays;
 
 /******************************************************************************
@@ -34,7 +35,7 @@ public class BruteCollinearPoints {
 
     // TODO: add your instance variables here
     private int numSegments;
-    private int[] segments;
+    private ArrayList<LineSegment> segments;
 
     /**
      * Finds all line segments containing 4 points.
@@ -46,33 +47,36 @@ public class BruteCollinearPoints {
     public BruteCollinearPoints(Point[] points) throws IllegalArgumentException {
         if (points == null) {throw new IllegalArgumentException();}
         numSegments = 0;
+        segments = new ArrayList<>();
         Point[] copy = new Point[points.length];
         for (int i = 0; i < points.length; i++) {
+            if (points[i] == null) {throw new IllegalArgumentException();}
             copy[i] = points[i];
 
         }
         Arrays.sort(copy);
 
         for (int i = 0; i < copy.length; i++) {
-            if (i > 0 && copy[i] == copy[i--]) {
+
+            if (i > 0 && copy[i].slopeTo(copy[i-1]) == Double.NEGATIVE_INFINITY) {
                 throw new IllegalArgumentException();
             }
         }
 
 
-        for (int i = 0; i < points.length; i++) {
-            if (points[i] == null) {throw new IllegalArgumentException();}
-            for (int j = 0; j < points.length; j++) {
-                if (points[j] == null) {throw new IllegalArgumentException();}
-                double s12 = points[i].slopeTo(points[j]);
-                for (int k = 0; k < points.length; k++) {
-                    if (points[k] == null) {throw new IllegalArgumentException();}
-                    double s23 = points[j].slopeTo(points[k]);
-                    for (int l = 0; l < points.length; l++) {
-                        if (points[l] == null) {throw new IllegalArgumentException();}
-                        double s34 = points[k].slopeTo(points[l]);
+        for (int i = 0; i < copy.length; i++) {
+            for (int j = i+1; j < copy.length; j++) {
+                double s12 = copy[i].slopeTo(copy[j]);
+                for (int k = j+1; k < copy.length; k++) {
+                    double s23 = copy[j].slopeTo(copy[k]);
+                    for (int l = k+1; l < copy.length; l++) {
+                        double s34 = copy[k].slopeTo(copy[l]);
                         if (s12 == s23 && s23 == s34) {
+                            System.out.println(s12);
+
+
                             numSegments++;
+                            segments.add(new LineSegment(copy[i],copy[l]));
                         }
                     }
                 }
@@ -95,6 +99,10 @@ public class BruteCollinearPoints {
      */
     public LineSegment[] segments() {
         // TODO: replace this line with your code
-        return new LineSegment[0];
+        LineSegment[] segment = new LineSegment[segments.size()];
+        for (int i = 0; i < segments.size(); i++) {
+            segment[i] = segments.get(i);
+        }
+        return segment;
     }
 }
