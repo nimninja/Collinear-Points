@@ -72,9 +72,6 @@ public class BruteCollinearPoints {
                     for (int l = k+1; l < copy.length; l++) {
                         double s34 = copy[k].slopeTo(copy[l]);
                         if (s12 == s23 && s23 == s34) {
-                            System.out.println(s12);
-
-
                             numSegments++;
                             segments.add(new LineSegment(copy[i],copy[l]));
                         }
