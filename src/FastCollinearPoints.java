@@ -76,26 +76,30 @@ public class FastCollinearPoints {
             }
         }
 
-        double[] slopes = new double[copy.length-1];
-
-        for (int i = 1; i < copy.length; i++) {
-            slopes[i-1] = copy[0].slopeTo(copy[i]);
-        }
-        Arrays.sort(slopes);
-        System.out.println(Arrays.toString(slopes));
-        int count = 0;
-        int ind = 0;
-
-        for (int i = 0; i < slopes.length-1; i++) {
-            ind = i;
-            while (slopes[i] == slopes[ind+1]) {
-                count++;
-                ind++;
+        for (int p = 0; p < copy.length; p++) {
+            Point[] sorted = new Point[copy.length];
+            for (int i = 0; i < copy.length; i++) {
+                sorted[i] = copy[i];
             }
-            if (count > 2) {
-                segments.add(new LineSegment(copy[i -1], copy[i-1+count]));
+            Arrays.sort(sorted, copy[p].slopeOrder());
+
+
+            int count = 0;
+            int ind = 0;
+
+            for (int i = 1; i < sorted.length - 1; i++) {
+                ind = i;
+                while (ind + 1 < sorted.length && copy[p].slopeTo(sorted[i])==copy[p].slopeTo(sorted[ind+1])) {
+                    count++;
+                    ind++;
+                }
+                if (count >= 2 && copy[p].compareTo(sorted[i]) < 0) {
+                    segments.add(new LineSegment(copy[p], sorted[ind]));
+                    numSegments++;
+                }
+                count = 0;
+                i = ind;
             }
-            count = 0;
         }
 
 
